@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Frequência - {{ subevento.nome }}</title>
+    <style>
+        @media print {
+            /* Esconde o botão de imprimir na versão impressa */
+            .no-print {
+                display: none;
+            }
+        }
+        body {
+            font-family: sans-serif;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 12px;
+            text-align: left;
+        }
+        .signature-line {
+            border-bottom: 1px solid #000;
+            display: inline-block;
+            width: 300px; /* Ajuste o tamanho da linha de assinatura */
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="text-align: right; margin-bottom: 20px;">
+        <button onclick="window.print()">Imprimir Lista</button>
+    </div>
+
+    <h2>Lista de Frequência</h2>
+    <hr>
+    <p><strong>Evento:</strong> {{ subevento.evento_principal.nome }}</p>
+    <p><strong>Atividade:</strong> {{ subevento.nome }}</p>
+    <p><strong>Data:</strong> {{ subevento.data_hora|date:"d/m/Y H:i" }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nome Completo do Participante</th>
+                <th style="width: 40%;">Assinatura</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inscrito in inscritos %}
+            <tr>
+                <td>{{ inscrito.get_full_name|default:inscrito.username }}</td>
+                <td></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="2">Nenhum participante inscrito para esta atividade.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}{{ evento.nome }}{% endblock %}
+
+{% block content %}
+    <a href="{% url 'eventos:lista_eventos' %}">&larr; Voltar para a lista de eventos</a>
+    <hr>
+
+    <h1>{{ evento.nome }}</h1>
+    <p>{{ evento.descricao }}</p>
+    <p><strong>Período:</strong> {{ evento.data_hora_abertura|date:"d/m/Y" }} a {{ evento.data_hora_final|date:"d/m/Y" }}</p>
+
+    <hr>
+    <h3>Programação do Evento (Palestras, Atividades, etc.)</h3>
+
+    {% if subeventos %}
+        <form method="POST" action="">
+            {% csrf_token %}
+            
+            {% for sub in subeventos %}
+                <div class="subevento" style="margin-left: 20px; border-left: 2px solid #eee; padding-left: 15px; margin-bottom: 15px;">
+                    <h4>
+                        {% if sub.id in subeventos_inscritos_ids %}
+                            
+                            <input class="subevento-checkbox" type="checkbox" name="subevento_id" value="{{ sub.id }}" checked disabled>
+                            <label for="">{{ sub.nome }}</label>
+                            <span class="badge-inscrito" style="background-color: #28a745; color: white; padding: 3px 8px; font-size: 0.7em; border-radius: 10px; margin-left: 5px;">✓ Inscrito</span>
+
+                        {% else %}
+
+                            <input class="subevento-checkbox" type="checkbox" name="subevento_id" value="{{ sub.id }}" data-datetime="{{ sub.data_hora.isoformat }}">
+                            <label for="">{{ sub.nome }}</label>
+
+                        {% endif %}
+                    </h4>
+                    <p style="margin: 5px 0;">{{ sub.descricao }}</p>
+                    <small>Data: {{ sub.data_hora|date:"d/m/Y" }} às {{ sub.data_hora|time:"H:i" }}</small><br>
+                    <small>Carga Horária: {{ sub.carga_horaria }}h</small>
+                </div>
+            {% endfor %}
+            
+            <br>
+            <button type="submit" class="btn btn-success">
+                Salvar Inscrição
+            </button>
+        </form>
+    {% else %}
+        <p>Nenhuma programação disponível para este evento.</p>
+    {% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    // Seu script de validação de conflito de horário continua perfeito e sem alterações
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkboxes = document.querySelectorAll('.subevento-checkbox');
+
+        function handleCheckboxChange() {
+            const horariosSelecionados = new Set();
+
+            checkboxes.forEach(cb => {
+                // A validação só precisa se preocupar com checkboxes que estão habilitados E marcados
+                if (cb.checked && !cb.disabled) {
+                    horariosSelecionados.add(cb.dataset.datetime);
+                }
+            });
+
+            checkboxes.forEach(cb => {
+                // Só mexemos nos checkboxes que NÃO estão marcados e nem desabilitados por padrão
+                if (!cb.checked && !cb.disabled) {
+                    const horario = cb.dataset.datetime;
+                    if (horariosSelecionados.has(horario)) {
+                        cb.disabled = true;
+                        cb.closest('.subevento').style.color = '#999'; 
+                    } else {
+                        cb.disabled = false;
+                        cb.closest('.subevento').style.color = 'inherit';
+                    }
+                }
+            });
+        }
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', handleCheckboxChange);
+        });
+        
+        handleCheckboxChange();
+    });
+</script>
+{% endblock %}

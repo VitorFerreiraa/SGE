@@ -1,0 +1,117 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Minhas Inscrições{% endblock %}
+
+{% block content %}
+    <h1>Minhas Inscrições</h1>
+
+    {% if inscricoes %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f2f2f2;">
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: left;">Evento e Atividades Inscritas</th>
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: center; width: 150px;">Status</th>
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: center;">Data da Inscrição</th>
+                    <th style="padding: 12px; border: 1px solid #ddd; text-align: center;">Ações (Bilhete / Certificado)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inscricao in inscricoes %}
+                    <tr>
+                        <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">
+                            <div style="margin-bottom: 5px;">
+                                <strong style="font-size: 1.1em;">{{ inscricao.evento.nome }}</strong>
+                            </div>
+                            
+                            {% if inscricao.subeventos.all %}
+                                <ul style="margin: 5px 0 0 20px; padding: 0; font-size: 0.9em; color: #555;">
+                                    {% for subevento in inscricao.subeventos.all %}
+                                        <li style="margin-bottom: 4px;">{{ subevento.nome }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p style="font-size: 0.9em; color: #777; margin: 0;">Inscrito apenas no evento principal.</p>
+                            {% endif %}
+                        </td>
+
+                        <td style="padding: 12px; border: 1px solid #ddd; text-align: center; vertical-align: middle;">
+                            {% if inscricao.credenciado %}
+                                <span title="Check-in realizado em {{ inscricao.data_credenciamento|date:'d/m/Y H:i' }}" 
+                                      style="background-color: #d4edda; color: #155724; padding: 6px 10px; border-radius: 20px; font-size: 0.85em; border: 1px solid #c3e6cb; display: inline-block; white-space: nowrap;">
+                                    <i class="fa-solid fa-check-circle"></i> Confirmada
+                                </span>
+                            {% else %}
+                                <span style="color: #6c757d; font-size: 0.9em; background-color: #f8f9fa; padding: 4px 8px; border-radius: 4px; border: 1px solid #ddd;">
+                                    Pendente
+                                </span>
+                            {% endif %}
+                        </td>
+                        
+                        <td style="padding: 12px; border: 1px solid #ddd; text-align: center; vertical-align: middle;">
+                            {{ inscricao.data_inscricao|date:"d/m/Y" }}
+                        </td>
+                        
+                        <td style="padding: 12px; border: 1px solid #ddd; text-align: center; vertical-align: middle;">
+                            
+                            {% if inscricao.credenciado %}
+                                <button class="btn btn-secondary" disabled style="padding: 8px 12px; margin-right: 5px; font-size: 0.9em; border: none; opacity: 0.6; cursor: not-allowed;">
+                                    <i class="fa-solid fa-check-double"></i> Usado
+                                </button>
+                            {% else %}
+                                <button onclick="mostrarQRCode('{% url 'eventos:gerar_qrcode_inscricao' inscricao.id %}', '{{ inscricao.evento.nome }}')" class="btn btn-info" style="padding: 8px 12px; margin-right: 5px; font-size: 0.9em; border: none;">
+                                    <i class="fa-solid fa-qrcode"></i> Ver Bilhete
+                                </button>
+                            {% endif %}
+
+                            {% if inscricao.certificado %}
+                                <button class="download-btn btn btn-primary" data-url="{% url 'certificados:gerar_certificado' inscricao.certificado.id %}" style="padding: 8px 12px; font-size: 0.9em; border: none;">
+                                    <i class="fa-solid fa-download"></i> Certificado
+                                </button>
+                            {% else %}
+                                <span style="color: #6c757d; font-size: 0.9em; margin-left: 5px;">Certificado indisponível</span>
+                            {% endif %}
+
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Você ainda não realizou nenhuma inscrição.</p>
+    {% endif %}
+
+    <div id="qrModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; align-items:center; justify-content:center;">
+        <div style="background:white; padding:20px; border-radius:8px; text-align:center; max-width:300px; position: relative;">
+            <h3 id="qrEventoNome" style="margin-top: 0; font-size: 1.2em;"></h3>
+            <hr>
+            <img id="qrImage" src="" alt="QR Code" style="width:100%; margin: 10px 0;">
+            <p style="font-size: 0.9em; color: #555;">Apresente este código na entrada do evento.</p>
+            <button onclick="document.getElementById('qrModal').style.display='none'" class="btn btn-secondary" style="width: 100%;">Fechar</button>
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function mostrarQRCode(url, nomeEvento) {
+        document.getElementById('qrImage').src = url;
+        document.getElementById('qrEventoNome').innerText = nomeEvento;
+        document.getElementById('qrModal').style.display = 'flex';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const downloadButtons = document.querySelectorAll('.download-btn');
+        downloadButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const downloadUrl = this.dataset.url;
+                window.location.href = downloadUrl;
+                this.textContent = 'Baixando...';
+                this.disabled = true;
+                setTimeout(() => {
+                    window.location.reload(); 
+                }, 2000);
+            });
+        });
+    });
+</script>
+{% endblock %}

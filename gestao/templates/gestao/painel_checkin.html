@@ -1,0 +1,84 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Scanner de Check-in{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; text-align: center;">
+    <h1>Check-in de Eventos</h1>
+    <p>Aponte a câmara para o QR Code do participante.</p>
+    
+    <div id="reader" style="width: 100%; margin-bottom: 20px;"></div>
+    
+    <div id="result-area" style="display: none; padding: 15px; border-radius: 8px; margin-top: 20px;">
+        <h3 id="result-title" style="margin: 0;"></h3>
+        <p id="result-msg"></p>
+        <button onclick="reiniciarScanner()" class="btn btn-primary" style="margin-top: 10px;">Ler Próximo</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+<script>
+    let html5QrcodeScanner;
+
+    function onScanSuccess(decodedText, decodedResult) {
+        // Parar o scanner ao ler com sucesso
+        html5QrcodeScanner.clear();
+        
+        // Enviar para o servidor
+        fetch("{% url 'gestao:api_validar_checkin' %}", {
+            method: "POST",
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ token: decodedText })
+        })
+        .then(response => response.json())
+        .then(data => {
+            mostrarResultado(data);
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            mostrarResultado({status: 'error', message: 'Erro de conexão com o servidor.'});
+        });
+    }
+
+    function mostrarResultado(data) {
+        const area = document.getElementById('result-area');
+        const title = document.getElementById('result-title');
+        const msg = document.getElementById('result-msg');
+        
+        area.style.display = 'block';
+        area.className = ''; // limpar classes anteriores
+        
+        if(data.status === 'success') {
+            area.style.backgroundColor = '#d4edda';
+            area.style.color = '#155724';
+            title.innerText = 'SUCESSO!';
+        } else if (data.status === 'warning') {
+            area.style.backgroundColor = '#fff3cd';
+            area.style.color = '#856404';
+            title.innerText = 'ATENÇÃO!';
+        } else {
+            area.style.backgroundColor = '#f8d7da';
+            area.style.color = '#721c24';
+            title.innerText = 'ERRO!';
+        }
+        msg.innerText = data.message;
+    }
+
+    function reiniciarScanner() {
+        document.getElementById('result-area').style.display = 'none';
+        iniciarScanner();
+    }
+
+    function iniciarScanner() {
+        html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader", { fps: 10, qrbox: 250 }
+        );
+        html5QrcodeScanner.render(onScanSuccess);
+    }
+
+    // Inicia automaticamente
+    document.addEventListener('DOMContentLoaded', iniciarScanner);
+</script>
+{% endblock %}

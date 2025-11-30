@@ -1,0 +1,44 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Liberar Certificados para {{ evento.nome }}{% endblock %}
+
+{% block content %}
+    <h1>Liberar Certificados: {{ evento.nome }}</h1>
+    <a href="{% url 'gestao:selecionar_evento_certificados' %}">&larr; Voltar para a seleção de eventos</a>
+    <hr>
+
+    <div style="margin-bottom: 20px;">
+        <form action="{% url 'gestao:liberar_todos_certificados' evento.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" style="background-color: #28a745; color: white; padding: 10px 15px; border: none; border-radius: 5px; font-size: 1em; cursor: pointer;">
+                Liberar Certificados para Todos os Pendentes
+            </button>
+        </form>
+    </div>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color: #f2f2f2;">
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Participante</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">E-mail</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inscricao in inscricoes %}
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ddd;">{{ inscricao.usuario.get_full_name|default:inscricao.usuario.username }}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{{ inscricao.usuario.email }}</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">
+                    {% if inscricao.certificado %}
+                        <span style="color: green; font-weight: bold;">Liberado</span>
+                    {% else %}
+                        <form action="{% url 'gestao:liberar_certificado' inscricao.id %}" method="post" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit">Liberar Certificado</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

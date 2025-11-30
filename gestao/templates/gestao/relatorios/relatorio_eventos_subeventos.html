@@ -1,0 +1,26 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Relatório de Eventos e Sub-Eventos{% endblock %}
+
+{% block content %}
+    <h1>Relatório Mestre de Eventos e Sub-Eventos</h1>
+    <hr>
+
+    {% for evento in eventos %}
+        <div style="margin-bottom: 30px; padding: 15px; border: 1px solid #ccc; border-radius: 8px;">
+            <h2 style="margin-top: 0;">{{ evento.nome }}</h2>
+            <p><strong>Período:</strong> {{ evento.data_hora_abertura|date:"d/m/Y" }} a {{ evento.data_hora_final|date:"d/m/Y" }}</p>
+            
+            <h4 style="margin-bottom: 5px;">Programação:</h4>
+            {% if evento.subeventos.all %}
+                <ul style="margin-top: 0;">
+                    {% for subevento in evento.subeventos.all %}
+                        <li>{{ subevento.nome }} ({{ subevento.data_hora|date:"d/m/Y H:i" }})</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Nenhum sub-evento cadastrado.</p>
+            {% endif %}
+        </div>
+    {% endfor %}
+
+{% endblock %}

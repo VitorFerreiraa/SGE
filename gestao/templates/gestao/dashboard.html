@@ -1,0 +1,103 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Painel de Gestão{% endblock %}
+
+{% block content %}
+    <div style="text-align: left; margin-bottom: 20px;">
+        <h1 style="font-weight: 700;">Painel de Gestão</h1>
+        <p class="text-secondary">Bem-vindo, {{ request.user.get_full_name|default:request.user.username }}.</p>
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-box">
+            <h2 class="stat-number">{{ total_eventos }}</h2>
+            <p class="stat-label">Eventos Cadastrados</p>
+        </div>
+        <div class="stat-box">
+            <h2 class="stat-number">{{ total_usuarios }}</h2>
+            <p class="stat-label">Usuários no Sistema</p>
+        </div>
+    </div>
+
+    <div style="margin: 40px 0; padding: 20px; border: 1px solid #dee2e6; border-radius: 8px; background: white;">
+        <h3 style="color: #6c757d; margin-bottom: 20px;">Inscritos por Evento</h3>
+        <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="graficoInscritos"></canvas>
+        </div>
+    </div>
+
+    <hr style="margin: 30px 0;">
+    
+    <h3 style="text-align: left; font-size: 1.5em; color: var(--cor-texto-claro); margin-bottom: 20px;">Ações Rápidas</h3>
+    
+    <div class="quick-actions-container">
+        <a href="{% url 'gestao:lista_eventos_gestao' %}" class="action-card eventos">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span>Eventos</span>
+        </a>
+        <a href="{% url 'gestao:lista_usuarios' %}" class="action-card usuarios">
+            <i class="fa-solid fa-users"></i>
+            <span>Usuários</span>
+        </a>
+        <a href="{% url 'gestao:selecionar_evento_certificados' %}" class="action-card certificados">
+            <i class="fa-solid fa-award"></i>
+            <span>Certificados</span>
+        </a>
+        <a href="{% url 'gestao:hub_relatorios' %}" class="action-card relatorios">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Relatórios</span>
+        </a>
+    </div>
+
+    {{ nomes_eventos|json_script:"nomes-data" }}
+    {{ qtde_inscritos|json_script:"dados-data" }}
+
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('graficoInscritos').getContext('2d');
+
+            // Dados vindos da nova View de Sub-Eventos
+            const nomes = {{ nomes_eventos|safe }};
+            const dados = {{ qtde_inscritos|safe }};
+
+            new Chart(ctx, {
+                type: 'bar', // Gráfico de barras
+                data: {
+                    labels: nomes,
+                    datasets: [{
+                        label: 'Participantes Inscritos',
+                        data: dados,
+                        // Cores SÓLIDAS (sem transparência) para garantir visibilidade
+                        backgroundColor: [
+                            '#007bff', // Azul
+                            '#28a745', // Verde
+                            '#dc3545', // Vermelho
+                            '#ffc107', // Amarelo
+                            '#17a2b8', // Ciano
+                            '#6610f2', // Roxo
+                            '#fd7e14'  // Laranja
+                        ],
+                        borderWidth: 0, // Sem borda
+                        barPercentage: 0.6, // Largura relativa da barra (mais grossa)
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y', // TRUQUE DE UX: Barras horizontais! (melhor para ler nomes longos de palestras)
+                    scales: {
+                        x: { // Agora o eixo X é que tem os números
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        });
+    </script>
+{% endblock %}

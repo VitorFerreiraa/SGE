@@ -1,0 +1,21 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Liberar Certificados - Selecionar Evento{% endblock %}
+
+{% block content %}
+    <h1>Liberar Certificados</h1>
+    <p>Selecione um evento para ver a lista de participantes e liberar seus certificados.</p>
+    <hr>
+
+    {% if eventos %}
+        {% for evento in eventos %}
+            <div style="padding: 10px; border-bottom: 1px solid #eee;">
+                <a href="{% url 'gestao:gerenciar_certificados_evento' evento.id %}">
+                    {{ evento.nome }}
+                </a>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Nenhum evento encontrado.</p>
+    {% endif %}
+
+{% endblock %}

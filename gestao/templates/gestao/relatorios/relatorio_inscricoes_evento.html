@@ -1,0 +1,32 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Participantes de {{ evento.nome }}{% endblock %}
+
+{% block content %}
+    <h1>Relatório de Participantes: {{ evento.nome }}</h1>
+    <a href="{% url 'gestao:selecionar_evento_inscricoes' %}">&larr; Voltar para a seleção de eventos</a>
+    <hr>
+
+    {% for subevento, usuarios in dados_por_subevento.items %}
+        <div style="margin-bottom: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; background-color: #f2f2f2; padding: 10px;">
+                <h3 style="margin: 0;">{{ subevento.nome }} <small>({{ subevento.data_hora|date:"d/m/Y H:i" }})</small></h3>
+                <a href="{% url 'gestao:relatorio_frequencia' subevento.id %}" target="_blank" style="text-decoration: none; padding: 8px 12px; background-color: #17a2b8; color: white; border-radius: 5px;">
+                    Gerar Lista de Frequência
+                </a>
+            </div>
+            
+            {% if usuarios %}
+                <ul>
+                {% for usuario in usuarios %}
+                    <li>{{ usuario.get_full_name|default:usuario.username }} ({{ usuario.email }})</li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p style="padding-left: 20px;">Nenhum participante inscrito nesta atividade.</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Não há sub-eventos para este evento.</p>
+    {% endfor %}
+
+{% endblock %}

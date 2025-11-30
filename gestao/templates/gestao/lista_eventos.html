@@ -1,0 +1,34 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Gerenciar Eventos{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Gerenciar Eventos</h1>
+        <a href="{% url 'gestao:criar_evento' %}" style="text-decoration: none; padding: 10px 15px; background-color: #28a745; color: white; border-radius: 5px;">
+            + Adicionar Evento
+        </a>
+    </div>
+    <hr>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Nome do Evento</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Status</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for evento in eventos %}
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ddd;">{{ evento.nome }}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{{ evento.get_status_display }}</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">
+                    <a href="{% url 'gestao:editar_evento' evento.id %}">Editar</a> | 
+                    <a href="{% url 'gestao:excluir_evento' evento.id %}" style="color: red;">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

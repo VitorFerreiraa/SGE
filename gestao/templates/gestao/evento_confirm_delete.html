@@ -1,0 +1,20 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}Confirmar Exclusão{% endblock %}
+
+{% block content %}
+    <h1>Confirmar Exclusão</h1>
+    <hr>
+    <p>Você tem certeza que deseja excluir o evento **"{{ evento.nome }}"**?</p>
+    <p>Esta ação não pode ser desfeita.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 10px 15px; border-radius: 5px;">
+            Sim, tenho certeza
+        </button>
+        <a href="{% url 'gestao:lista_eventos_gestao' %}" style="margin-left: 10px;">
+            Cancelar
+        </a>
+    </form>
+{% endblock %}

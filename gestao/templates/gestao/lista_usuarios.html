@@ -1,0 +1,34 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Gerenciar Usuários{% endblock %}
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Gerenciar Usuários</h1>
+        <a href="{% url 'gestao:criar_usuario' %}" style="text-decoration: none; padding: 10px 15px; background-color: #28a745; color: white; border-radius: 5px;">
+            + Adicionar Usuário
+        </a>
+    </div>
+    <hr>
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Nome</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">E-mail</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Admin</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for usuario in usuarios %}
+            <tr>
+                <td style="padding: 8px; border: 1px solid #ddd;">{{ usuario.get_full_name|default:usuario.username }}</td>
+                <td style="padding: 8px; border: 1px solid #ddd;">{{ usuario.email }}</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">{% if usuario.is_staff %}Sim{% else %}Não{% endif %}</td>
+                <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">
+                    <a href="{% url 'gestao:editar_usuario' usuario.id %}">Editar</a> | 
+                    <a href="{% url 'gestao:excluir_usuario' usuario.id %}" style="color: red;">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

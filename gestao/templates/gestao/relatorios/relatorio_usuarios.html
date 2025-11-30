@@ -1,0 +1,31 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Relatório de Usuários{% endblock %}
+
+{% block content %}
+    <h1>Relatório de Usuários Cadastrados</h1>
+    <p>Lista de todos os usuários registrados no sistema.</p>
+    <hr>
+
+    {% if usuarios %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f2f2f2;">
+                    <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Nome Completo</th>
+                    <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">E-mail</th>
+                    <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">CPF</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                <tr>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{{ usuario.get_full_name|default:"Não informado" }}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{{ usuario.email }}</td>
+                    <td style="padding: 8px; border: 1px solid #ddd;">{{ usuario.cpf|default:"Não informado" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>Nenhum usuário encontrado.</p>
+    {% endif %}
+{% endblock %}

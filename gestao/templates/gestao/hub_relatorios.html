@@ -1,0 +1,12 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Central de Relatórios{% endblock %}
+{% block content %}
+    <h1>Central de Relatórios</h1>
+    <p>Selecione um relatório para visualizar ou exportar os dados.</p>
+    <hr>
+    <ul>
+        <li><a href="{% url 'gestao:relatorio_usuarios' %}">Relatório de Usuários Cadastrados</a></li>
+        <li><a href="{% url 'gestao:relatorio_eventos_subeventos' %}">Relatório Mestre de Eventos e Sub-Eventos</a></li>
+        <li><a href="{% url 'gestao:selecionar_evento_inscricoes' %}">Relatório de Participantes por Evento</a></li>
+    </ul>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Relatório de Participantes{% endblock %}
+
+{% block content %}
+    <h1>Relatório de Participantes e Frequência</h1>
+    <p>Selecione um evento abaixo para ver a lista de participantes inscritos em cada atividade e gerar as listas de frequência.</p>
+    <hr>
+
+    {% for evento in eventos %}
+        <div style="padding: 10px; border-bottom: 1px solid #eee;">
+            <a href="{% url 'gestao:relatorio_inscricoes_evento' evento.id %}">
+                {{ evento.nome }}
+            </a>
+        </div>
+    {% endfor %}
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>{% block title %}Software de Eventos{% endblock %}</title>
+</head>
+<body>
+
+    <!-- 🔹 Barra de Navegação -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="{% url 'home' %}" class="brand">SGE</a>
+            <a href="{% url 'eventos:lista_eventos' %}">Ver Eventos</a>
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                    <a href="{% url 'gestao:dashboard' %}">Painel de Gestão</a>
+                {% else %}
+                    <a href="{% url 'eventos:minhas_inscricoes' %}">Minhas Inscrições</a>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="navbar-right">
+            {% if user.is_authenticated %}
+                <span>👋 {{ user.get_full_name|default:user.username }}</span>
+                <form action="{% url 'usuarios:logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">Sair</button>
+                </form>
+            {% else %}
+                <a href="{% url 'usuarios:login' %}">Login</a>
+                <a href="{% url 'usuarios:cadastro' %}" class="btn btn-primary">Cadastre-se</a>
+            {% endif %}
+        </div>
+    </nav>
+
+  
+
+    <!-- 🔹 Mensagens do Django -->
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">
+                    {{ message }}
+                    <button class="close-btn">&times;</button>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <!-- 🔹 Conteúdo Principal -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 🔹 Rodapé -->
+    <footer class="footer">
+        <p>&copy; 2025 - João Vitor F. Cavalcante</p>
+    </footer>
+
+    <script>
+        // Fechar mensagens automaticamente
+        const messages = document.querySelectorAll('.messages li');
+        messages.forEach(message => {
+            setTimeout(() => {
+                message.classList.add('fade-out');
+                setTimeout(() => { message.remove(); }, 500);
+            }, 5000);
+            const closeButton = message.querySelector('.close-btn');
+            if (closeButton) {
+                closeButton.addEventListener('click', () => {
+                    message.classList.add('fade-out');
+                    setTimeout(() => { message.remove(); }, 500);
+                });
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

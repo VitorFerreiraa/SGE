@@ -1,0 +1,52 @@
+{% extends 'eventos/base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+    <h1>{{ titulo }}</h1>
+    <hr>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Salvar</button>
+        <a href="{% url 'gestao:lista_eventos_gestao' %}" style="margin-left: 10px;">Cancelar</a>
+    </form>
+
+    {% if evento.id %}
+        <div style="margin-top: 50px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Programação / Sub-Eventos</h2>
+                <a href="{% url 'gestao:criar_subevento' evento.id %}" style="text-decoration: none; padding: 10px 15px; background-color: #17a2b8; color: white; border-radius: 5px;">
+                    + Adicionar Sub-Evento
+                </a>
+            </div>
+            <hr>
+            {% if subeventos %}
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: #f2f2f2;">
+                            <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Nome do Sub-Evento</th>
+                            <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Data e Hora</th>
+                            <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sub in subeventos %}
+                        <tr>
+                            <td style="padding: 8px; border: 1px solid #ddd;">{{ sub.nome }}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd;">{{ sub.data_hora|date:"d/m/Y H:i" }}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">
+                                <a href="{% url 'gestao:editar_subevento' sub.id %}">Editar</a> | 
+                                <a href="{% url 'gestao:excluir_subevento' sub.id %}" style="color: red;">Excluir</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Salve o evento primeiro para poder adicionar sub-eventos.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+{% endblock %}

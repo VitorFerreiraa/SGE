@@ -1,0 +1,35 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Próximos Eventos{% endblock %}
+
+{% block content %}
+<div class="eventos-container">
+    <h1 class="titulo-pagina">📅 Próximos Eventos</h1>
+
+    {% if eventos %}
+        <div class="eventos-grid">
+            {% for evento in eventos %}
+                <div class="card-evento">
+                    <div class="card-header">
+                        <h2>
+                            <a href="{% url 'eventos:detalhe_evento' evento.id %}">
+                                {{ evento.nome }}
+                            </a>
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        <p>{{ evento.descricao|truncatewords:30 }}</p>
+                    </div>
+                    <div class="card-footer">
+                        <small>
+                            🕒 De: {{ evento.data_hora_abertura|date:"d/m/Y H:i" }}  
+                            até {{ evento.data_hora_final|date:"d/m/Y H:i" }}
+                        </small>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="sem-eventos">Nenhum evento disponível no momento.</p>
+    {% endif %}
+</div>
+{% endblock %}
